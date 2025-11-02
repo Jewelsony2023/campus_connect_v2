@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import AuthService from "@/services/auth.service";
 
 type Post = { id: string; title: string; body: string; user: { name: string } };
 type Reply = { id: string; body: string; createdAt: string; user: { name: string } };
@@ -24,8 +25,11 @@ export default function ThreadPage() {
     e.preventDefault();
     const res = await fetch(`/api/forum/${id}/reply`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body, userId: "placeholder@campus.local" }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + AuthService.getCurrentUser()?.accessToken,
+      },
+      body: JSON.stringify({ body, userId: AuthService.getCurrentUser()?.email }),
     });
     if (res.ok) {
       const created = await res.json();

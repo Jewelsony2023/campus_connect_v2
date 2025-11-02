@@ -1,13 +1,25 @@
 "use client";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import AuthService from "@/services/auth.service";
 
 export default function NewEventPage() {
   const router = useRouter();
 
+  useEffect(() => {
+    if (!AuthService.getCurrentUser()) router.push("/login");
+  }, [router]);
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const res = await fetch("/api/events", { method: "POST", body: fd });
+    const res = await fetch("/api/events", {
+      method: "POST",
+      body: fd,
+      headers: {
+        Authorization: "Bearer " + AuthService.getCurrentUser()?.accessToken,
+      },
+    });
     if (res.ok) router.push("/events");
     else alert("Error creating event");
   }

@@ -1,8 +1,14 @@
 "use client";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import AuthService from "@/services/auth.service";
 
 export default function NewThreadPage() {
   const router = useRouter();
+
+  useEffect(() => {
+    if (!AuthService.getCurrentUser()) router.push("/login");
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -10,12 +16,15 @@ export default function NewThreadPage() {
     const body = {
       title: fd.get("title"),
       body: fd.get("body"),
-      userId: "placeholder_user_id", // TODO: replace after auth
+      userId: AuthService.getCurrentUser()?.email,
     };
 
     const res = await fetch("/api/forum", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + AuthService.getCurrentUser()?.accessToken,
+      },
       body: JSON.stringify(body),
     });
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import bcrypt from "bcryptjs";
 
 export async function POST(
   req: NextRequest,
@@ -11,7 +12,12 @@ export async function POST(
   const user = await prisma.user.upsert({
     where: { email: userId },
     update: {},
-    create: { email: userId, name: "Anon", role: "STUDENT" },
+    create: {
+      email: userId,
+      name: "Anonymous",
+      role: "STUDENT",
+      password: await bcrypt.hash("placeholder", 10), // ← add this
+    },
   });
 
   const created = await prisma.forumReply.create({
